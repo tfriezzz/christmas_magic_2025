@@ -21,10 +21,29 @@ func main() {
 }
 
 func (k *knob) turnLeft(i int) {
+	var distance int
+	if k.knobPosition == 0 {
+		distance = 100
+	} else {
+		distance = k.knobPosition
+	}
+	if i >= distance {
+		k.zeroCount += (i-distance)/100 + 1
+	}
 	k.knobPosition -= i
 }
 
 func (k *knob) turnRight(i int) {
+	var distance int
+	if k.knobPosition == 0 {
+		distance = 100
+	} else {
+		distance = 100 - k.knobPosition
+	}
+	if i >= distance {
+		k.zeroCount += (i-distance)/100 + 1
+	}
+
 	k.knobPosition += i
 }
 
@@ -51,13 +70,12 @@ func knobTurner(k *knob, list []string) int {
 	fmt.Printf("initial knobP: %d\n", k.knobPosition)
 
 	for _, line := range list {
+		fmt.Printf("preTurnKnob: %d\n", k.knobPosition)
 		clicks, err := strconv.Atoi(line[1:])
 		if err != nil {
 			log.Print(err)
 		}
 		direction := line[:1]
-
-		// fmt.Printf("dir: %s, clicks: %d\n", direction, clicks)
 
 		if direction == "L" {
 			fmt.Printf("L: %d\n", clicks)
@@ -70,16 +88,11 @@ func knobTurner(k *knob, list []string) int {
 		}
 
 		k.knobPosition = trueMod(k.knobPosition, 100)
-		// newPosition := k.knobPosition
-		// fmt.Printf("new: %d\n", newPosition)
-		// fmt.Printf("modulo test: %d\n", trueMod(-18, 100))
 
-		fmt.Printf("knob: %d\n", k.knobPosition)
+		fmt.Printf("postKnob: %d\n", k.knobPosition)
 
-		if k.knobPosition == 0 {
-			k.zeroCount++
-			fmt.Printf("zero: %d\n", k.zeroCount)
-		}
+		fmt.Printf("zero: %d\n", k.zeroCount)
+		fmt.Println("")
 	}
 	return k.zeroCount
 }
